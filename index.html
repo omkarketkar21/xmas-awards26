@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjU5ODQyNzY1MDc1NjQxMzE4NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Q1ZDQwYWIyNjIwMWJhMDlfY2hyaXN0bWFzX3BhcnR5X3ZvdGluZy5odG1sLTU2OCJ9LCJleHAiOjE3OTY5MTgxODksImlhdCI6MTc5NjkxNDU4OSwiYWxnIjoiUlMyNTYifQ.QVcUWBDTYMxjHpd7uU9nDi4bc34_bSL_xxRKH9Q6EA1D9ovwBxg0ayLcm9MkYyBEmw5K3tWTHOXINmIbNacVWYMUDx4qz2vX94om5LtbNDtXhfSqQRsrOG-bvkPREvIxHsq28UMDgVKW0JWFGaMjP_-LvJ8RZWa6hHGyofakGl67tyKKOsTlKv9ATGkxmEIcaLoEwk7gNbhXNIeXXkVBpCUIn6QEgYuN2cryBNT0Q3lFuIqidcsODlnoZldu4KTjnYeq7ORBnGBPZVq2X0TxP-KlzAHvEIq7DXgmeS0ShLLBlbkBdHIWcjCm-oJ_e4zFXz0pNojA8UL1H45GJgK2Xg","c_d5d40ab26201ba09_christmas_party_voting.html-568")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Winter Gala Awards 2026 — Live Party Voting</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+    <!-- MQTT.js for Zero-Config Cross-Device Realtime WebSocket Sync -->
+    <script src="https://unpkg.com/mqtt@5.3.5/dist/mqtt.min.js" crossorigin="anonymous"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&amp;display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        midnight: {
+                            800: '#131b2e',
+                            900: '#0b101d',
+                            950: '#060911',
+                        },
+                        champagne: {
+                            200: '#fef08a',
+                            300: '#fbd38d',
+                            400: '#f5c451',
+                            500: '#d99b26',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #060911;
+            background-image:
+                radial-gradient(at 15% 0%, rgba(225, 29, 72, 0.16) 0px, transparent 48%),
+                radial-gradient(at 85% 5%, rgba(245, 196, 81, 0.15) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 55%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .gala-panel {
+            background: linear-gradient(160deg, rgba(19, 27, 46, 0.88) 0%, rgba(11, 16, 29, 0.94) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(245, 196, 81, 0.22);
+            box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .gala-card {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gala-card:hover {
+            background: rgba(245, 196, 81, 0.08);
+            border-color: rgba(245, 196, 81, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fff6d6 0%, #f5c451 50%, #d99b26 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #f7d06b 0%, #e5a932 100%);
+            color: #090d16;
+            box-shadow: 0 8px 24px -4px rgba(245, 196, 81, 0.35);
+            transition: all 0.18s ease;
+        }
+
+        .gold-btn:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+        }
+
+        .bar-gold-shimmer {
+            background: linear-gradient(90deg, #d99b26 0%, #fde68a 50%, #d99b26 100%);
+            background-size: 200% 100%;
+            animation: shimmerBar 2.6s linear infinite;
+        }
+
+        @keyframes shimmerBar {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        @keyframes floatReaction {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            15% { opacity: 1; transform: translateY(-35px) scale(1.25); }
+            80% { opacity: 0.95; }
+            100% { transform: translateY(-80vh) scale(1.45); opacity: 0; }
+        }
+
+        .floating-emoji {
+            position: fixed;
+            bottom: 24px;
+            pointer-events: none;
+            z-index: 80;
+            font-size: 2.5rem;
+            filter: drop-shadow(0 10px 18px rgba(0,0,0,0.5));
+            animation: floatReaction 3.5s ease-out forwards;
+        }
+
+        .star-speck {
+            position: fixed;
+            top: -16px;
+            color: rgba(245, 196, 81, 0.22);
+            pointer-events: none;
+            z-index: 1;
+            user-select: none;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            to { transform: translateY(105vh) rotate(360deg); }
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(6, 9, 17, 0.6); }
+        ::-webkit-scrollbar-thumb { background: rgba(245, 196, 81, 0.28); border-radius: 9999px; }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-4{bottom:1rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-0{top:0px}.top-1\/2{top:50%}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[100\]{z-index:100}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:0.5rem;margin-bottom:0.5rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.ml-2{margin-left:0.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-16{height:4rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[164px\]{height:164px}.h-\[192px\]{height:192px}.h-\[260px\]{height:260px}.h-full{height:100%}.h-1{height:0.25rem}.max-h-80{max-height:20rem}.max-h-\[50vh\]{max-height:50vh}.max-h-\[88vh\]{max-height:88vh}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-16{width:4rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[164px\]{width:164px}.w-\[192px\]{width:192px}.w-\[260px\]{width:260px}.w-full{width:100%}.w-5{width:1.25rem}.min-w-0{min-width:0px}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-t-xl{border-top-left-radius:0.75rem;border-top-right-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-champagne-400\/30{border-color:rgb(245 196 81 / 0.3)}.border-champagne-400\/35{border-color:rgb(245 196 81 / 0.35)}.border-champagne-400\/40{border-color:rgb(245 196 81 / 0.4)}.border-champagne-400\/50{border-color:rgb(245 196 81 / 0.5)}.border-champagne-400\/60{border-color:rgb(245 196 81 / 0.6)}.border-emerald-400\/25{border-color:rgb(52 211 153 / 0.25)}.border-emerald-400\/30{border-color:rgb(52 211 153 / 0.3)}.border-rose-400\/30{border-color:rgb(251 113 133 / 0.3)}.border-rose-400\/35{border-color:rgb(251 113 133 / 0.35)}.border-rose-500\/25{border-color:rgb(244 63 94 / 0.25)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-amber-600\/35{border-color:rgb(217 119 6 / 0.35)}.border-champagne-400\/70{border-color:rgb(245 196 81 / 0.7)}.border-emerald-400\/50{border-color:rgb(52 211 153 / 0.5)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-black\/85{background-color:rgb(0 0 0 / 0.85)}.bg-champagne-400{--tw-bg-opacity:1;background-color:rgb(245 196 81 / var(--tw-bg-opacity, 1))}.bg-champagne-400\/10{background-color:rgb(245 196 81 / 0.1)}.bg-champagne-400\/15{background-color:rgb(245 196 81 / 0.15)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-midnight-950{--tw-bg-opacity:1;background-color:rgb(6 9 17 / var(--tw-bg-opacity, 1))}.bg-midnight-950\/70{background-color:rgb(6 9 17 / 0.7)}.bg-midnight-950\/75{background-color:rgb(6 9 17 / 0.75)}.bg-midnight-950\/80{background-color:rgb(6 9 17 / 0.8)}.bg-midnight-950\/85{background-color:rgb(6 9 17 / 0.85)}.bg-midnight-950\/90{background-color:rgb(6 9 17 / 0.9)}.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-champagne-400\/60{background-color:rgb(245 196 81 / 0.6)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-white\/\[0\.03\]{background-color:rgb(255 255 255 / 0.03)}.bg-midnight-900\/95{background-color:rgb(11 16 29 / 0.95)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.from-champagne-300{--tw-gradient-from:#fbd38d var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 211 141 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-champagne-400\/15{--tw-gradient-from:rgb(245 196 81 / 0.15) var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 196 81 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-champagne-500{--tw-gradient-to:#d99b26 var(--tw-gradient-to-position)}.to-white\/\[0\.02\]{--tw-gradient-to:rgb(255 255 255 / 0.02) var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-1{padding:0.25rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-7{padding-top:1.75rem;padding-bottom:1.75rem}.pb-6{padding-bottom:1.5rem}.pl-4{padding-left:1rem}.pr-1{padding-right:0.25rem}.pr-9{padding-right:2.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.font-sans{font-family:Inter, sans-serif}.font-serif{font-family:"Playfair Display", serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-champagne-200{--tw-text-opacity:1;color:rgb(254 240 138 / var(--tw-text-opacity, 1))}.text-champagne-300{--tw-text-opacity:1;color:rgb(251 211 141 / var(--tw-text-opacity, 1))}.text-champagne-400{--tw-text-opacity:1;color:rgb(245 196 81 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-midnight-950{--tw-text-opacity:1;color:rgb(6 9 17 / var(--tw-text-opacity, 1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-300\/90{color:rgb(203 213 225 / 0.9)}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-champagne-400{--tw-ring-opacity:1;--tw-ring-color:rgb(245 196 81 / var(--tw-ring-opacity, 1))}.ring-champagne-400\/40{--tw-ring-color:rgb(245 196 81 / 0.4)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-500{transition-duration:500ms}.duration-300{transition-duration:300ms}.selection\:bg-champagne-400 *::selection{--tw-bg-opacity:1;background-color:rgb(245 196 81 / var(--tw-bg-opacity, 1))}.selection\:text-midnight-950 *::selection{--tw-text-opacity:1;color:rgb(6 9 17 / var(--tw-text-opacity, 1))}.selection\:bg-champagne-400::selection{--tw-bg-opacity:1;background-color:rgb(245 196 81 / var(--tw-bg-opacity, 1))}.selection\:text-midnight-950::selection{--tw-text-opacity:1;color:rgb(6 9 17 / var(--tw-text-opacity, 1))}.hover\:scale-\[1\.03\]:hover{--tw-scale-x:1.03;--tw-scale-y:1.03;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-rose-500\/20:hover{background-color:rgb(244 63 94 / 0.2)}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-champagne-400:focus{--tw-border-opacity:1;border-color:rgb(245 196 81 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-75:active{--tw-scale-x:.75;--tw-scale-y:.75;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-9{padding:2.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-left{text-align:left}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:inline{display:inline}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="font-sans antialiased selection:bg-champagne-400 selection:text-midnight-950">
+
+    <!-- Ambient Golden Snow & Confetti Layers -->
+    <div id="snow-layer" aria-hidden="true"></div>
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+    <div id="reaction-layer" aria-hidden="true"></div>
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- SLEEK TOP NAVIGATION BAR                                  -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-midnight-950/85 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-champagne-300 to-champagne-500 flex items-center justify-center text-midnight-950 font-black shadow-lg">
+                    ✨
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="font-serif font-bold text-lg sm:text-xl gold-gradient-text tracking-tight">Christmas Gala Awards</span>
+                        <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="sync-label">Preview Ready • XMAS26</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOST ADMIN TOOLBAR (Strictly hidden on Guest Phones) -->
+            <div id="header-admin-controls" class="items-center flex-wrap gap-1.5 sm:gap-2 flex">
+                <!-- Round Stepper -->
+                <div class="inline-flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5">
+                    <button onclick="prevQuestion()" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-slate-200 transition">
+                        ◀
+                    </button>
+                    <span id="header-round-pill" class="px-2.5 text-xs font-bold text-champagne-400">1 / 7</span>
+                    <button onclick="nextQuestion()" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-slate-200 transition">
+                        ▶
+                    </button>
+                </div>
+
+                <!-- Suspense Toggle -->
+                <button id="btn-header-suspense" onclick="toggleHideResults()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold transition">🙈 Suspense Mode</button>
+
+                <!-- Private Host Remote QR -->
+                <button onclick="openAdminQrModal()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-champagne-400/30 text-champagne-300 text-xs font-semibold transition flex items-center gap-1.5">
+                    <span>👑</span>
+                    <span class="hidden md:inline">Admin QR</span>
+                </button>
+
+                <!-- Edit Questions & Roster -->
+                <button onclick="openSetupModal()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold transition flex items-center gap-1">
+                    <span>⚙️</span>
+                    <span class="hidden lg:inline">Edit</span>
+                </button>
+
+                <!-- 1-CLICK PUBLISH FREE WEBSITE WIZARD (Hidden automatically once hosted live on HTTPS!) -->
+                <button id="btn-publish-wizard" onclick="openPublishModal()" class="px-3.5 py-1.5 rounded-xl gold-btn text-xs font-extrabold flex items-center gap-1.5">
+                    <span>🚀</span>
+                    <span>Host Free Website</span>
+                </button>
+            </div>
+
+            <!-- View Switcher (Admin) or Guest Pill (Voters) -->
+            <div id="header-role-area" class="flex items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-white/5 p-1 border border-white/10">
+                        <button onclick="switchMode('host')" class="px-3 py-1 rounded-lg text-xs font-bold transition bg-champagne-400 text-midnight-950">
+                            Big Screen
+                        </button>
+                        <button onclick="switchMode('vote')" class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+                            Mobile Preview
+                        </button>
+                    </div>
+                </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN STAGE                                                -->
+    <!-- ========================================================= -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ===================================================== -->
+        <!-- 1. BIG SCREEN PRESENTATION VIEW                       -->
+        <!-- ===================================================== -->
+        <section id="view-host" class="">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- LEFT 8 COLS: AWARD SLIDE & LIVE PODIUM -->
+                <div class="lg:col-span-8 gala-panel rounded-3xl p-6 sm:p-9 flex flex-col justify-between">
+                    <div>
+                        <!-- Metadata Badges -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="host-round-badge" class="px-3 py-1 rounded-full bg-champagne-400/15 border border-champagne-400/40 text-champagne-300 font-bold text-xs uppercase tracking-widest">Award 1 of 7</span>
+                                <span id="host-status-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold text-xs flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>Voting Open</span></span>
+                                <span id="host-subset-badge" class="hidden px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 font-semibold text-xs">
+                                    ✨ 11 New Joiners Eligible
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-2 bg-white/5 px-4 py-1.5 rounded-full border border-white/10">
+                                <span class="text-xs text-slate-400 font-medium">Ballots Cast</span>
+                                <span id="host-total-votes" class="text-base font-black text-champagne-400">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Dramatic Editorial Award Header -->
+                        <div class="mb-7 pb-6 border-b border-white/10">
+                            <h1 id="host-q-title" class="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight mb-3">🏆 The Delulu Award</h1>
+                            <p id="host-q-subtitle" class="text-base sm:text-lg text-slate-300/90 font-normal leading-relaxed max-w-3xl">Has an unwavering belief that everything will work out, despite all evidence suggesting otherwise.</p>
+                        </div>
+
+                        <!-- SUSPENSE MODE CURTAIN -->
+                        <div id="host-suspense-panel" class="hidden py-14 px-6 rounded-3xl bg-midnight-950/70 border border-champagne-400/30 text-center space-y-5 my-2">
+                            <div class="w-16 h-16 rounded-2xl bg-champagne-400/15 border border-champagne-400/30 flex items-center justify-center text-3xl mx-auto animate-bounce">
+                                ✉️
+                            </div>
+                            <div class="space-y-1.5">
+                                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">The Envelope Is Being Sealed...</h2>
+                                <p class="text-slate-400 max-w-md mx-auto text-sm">
+                                    Live standings are hidden on all screens until voting concludes.
+                                </p>
+                            </div>
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-champagne-300 font-bold text-sm">
+                                <span id="suspense-vote-counter">0</span> anonymous votes locked in
+                            </div>
+                            <div class="pt-2">
+                                <button onclick="revealResultsWithFanfare()" class="px-8 py-3.5 rounded-2xl gold-btn font-black text-sm sm:text-base tracking-wide">
+                                    🎉 Open Envelope &amp; Reveal Winner
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- LIVE TOP 3 PODIUM + RUNNERS UP -->
+                        <div id="host-leaderboard-panel" class="space-y-5">
+                            <!-- Top 3 Cards -->
+                            <div id="host-podium-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="rounded-2xl p-4 border border-champagne-400/70 bg-gradient-to-b from-champagne-400/15 to-white/[0.02] shadow-xl flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xs font-black text-champagne-300">
+                                AC
+                            </div>
+                            <span class="text-xs font-bold text-champagne-300 flex items-center gap-1">
+                                <span>👑</span> 1st Place
+                            </span>
+                        </div>
+                        <div class="font-bold text-base text-white truncate mb-3" title="Andrea Calafiore">
+                            Andrea Calafiore
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between text-xs mb-1.5">
+                                <span class="font-black text-champagne-400 text-base">0 <span class="text-[11px] font-normal text-slate-400">votes</span></span>
+                                <span class="font-semibold text-slate-400">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full bg-slate-300 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="rounded-2xl p-4 border border-white/15 bg-white/[0.03] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xs font-black text-champagne-300">
+                                AJ
+                            </div>
+                            <span class="text-xs font-bold text-champagne-300 flex items-center gap-1">
+                                <span>🥈</span> 2nd Place
+                            </span>
+                        </div>
+                        <div class="font-bold text-base text-white truncate mb-3" title="Arturs Juzenko">
+                            Arturs Juzenko
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between text-xs mb-1.5">
+                                <span class="font-black text-champagne-400 text-base">0 <span class="text-[11px] font-normal text-slate-400">votes</span></span>
+                                <span class="font-semibold text-slate-400">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full bg-slate-300 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="rounded-2xl p-4 border border-amber-600/35 bg-white/[0.03] flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xs font-black text-champagne-300">
+                                AS
+                            </div>
+                            <span class="text-xs font-bold text-champagne-300 flex items-center gap-1">
+                                <span>🥉</span> 3rd Place
+                            </span>
+                        </div>
+                        <div class="font-bold text-base text-white truncate mb-3" title="Ashutosh Saurabh">
+                            Ashutosh Saurabh
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between text-xs mb-1.5">
+                                <span class="font-black text-champagne-400 text-base">0 <span class="text-[11px] font-normal text-slate-400">votes</span></span>
+                                <span class="font-semibold text-slate-400">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full bg-slate-300 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                            <!-- Clean 2-Column Runners-Up Grid -->
+                            <div id="host-bars-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                    <span class="w-5 text-[11px] font-bold text-slate-500">#4</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 truncate">Asier Domaica</span>
+                            <span class="font-bold text-champagne-300 ml-2">0 <span class="text-slate-500 font-normal">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+                            <div class="h-full rounded-full bg-champagne-400/60 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                    <span class="w-5 text-[11px] font-bold text-slate-500">#5</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 truncate">Azur Melling</span>
+                            <span class="font-bold text-champagne-300 ml-2">0 <span class="text-slate-500 font-normal">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+                            <div class="h-full rounded-full bg-champagne-400/60 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                    <span class="w-5 text-[11px] font-bold text-slate-500">#6</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 truncate">Bhanu Sharma</span>
+                            <span class="font-bold text-champagne-300 ml-2">0 <span class="text-slate-500 font-normal">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+                            <div class="h-full rounded-full bg-champagne-400/60 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                    <span class="w-5 text-[11px] font-bold text-slate-500">#7</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 truncate">Bruce Broadbent</span>
+                            <span class="font-bold text-champagne-300 ml-2">0 <span class="text-slate-500 font-normal">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+                            <div class="h-full rounded-full bg-champagne-400/60 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                    <span class="w-5 text-[11px] font-bold text-slate-500">#8</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 truncate">Carlotta Lanciaprima</span>
+                            <span class="font-bold text-champagne-300 ml-2">0 <span class="text-slate-500 font-normal">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+                            <div class="h-full rounded-full bg-champagne-400/60 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                    <span class="w-5 text-[11px] font-bold text-slate-500">#9</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 truncate">Carmen D'Onise</span>
+                            <span class="font-bold text-champagne-300 ml-2">0 <span class="text-slate-500 font-normal">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+                            <div class="h-full rounded-full bg-champagne-400/60 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Stage Footer Controls -->
+                    <div id="host-stage-footer" class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <button id="btn-toggle-show-all" onclick="toggleShowAllNominees()" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 transition">View All 37 Nominees</button>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="sendEmojiReaction('🥂')" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm transition active:scale-90" title="Send Toast">🥂</button>
+                            <button onclick="sendEmojiReaction('🎄')" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm transition active:scale-90" title="Send Tree">🎄</button>
+                            <button onclick="sendEmojiReaction('🔥')" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm transition active:scale-90" title="Send Fire">🔥</button>
+                            <button onclick="simulateVotes(8)" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-semibold transition">
+                                ⚡ +8 Demo Votes
+                            </button>
+                            <button onclick="resetCurrentQuestionVotes()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-xs font-semibold transition">
+                                ↺ Clear Round
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT 4 COLS: LUXURY QR INVITATION CARD -->
+                <div class="lg:col-span-4 flex flex-col gap-5">
+                    <div class="gala-panel rounded-3xl p-6 sm:p-7 text-center flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/5 border border-white/10 text-champagne-300 text-[11px] font-bold uppercase tracking-widest mb-3">
+                                📱 Join From Your Phone
+                            </span>
+                            <h2 class="font-serif text-2xl font-bold text-white mb-1">Scan to Vote</h2>
+                            <p class="text-xs text-slate-400 mb-5">
+                                100% anonymous • Live rankings on your screen
+                            </p>
+
+                            <!-- Crisp Framed QR Code -->
+                            <div onclick="openVoterQrZoomModal()" class="cursor-pointer group inline-block bg-white p-4 rounded-3xl shadow-2xl ring-4 ring-champagne-400/40 transition duration-200 hover:scale-[1.03]" title="Click to enlarge QR">
+                                <div id="public-qrcode" class="w-[192px] h-[192px] flex items-center justify-center mx-auto" title="https://08uz5o9ph3xmoe8jft4rnie94377be5090e2b0ydx6l546xg42-h1039199418.scf.usercontent.googhttps://08uz5o9ph3xmoe8jft4rnie94377be5090e2b0ydx6l546xg42-h1039199418.scf.usercontent.goog/1e3f4812-641e-4f90-8738-bb48cc8e751c?room=XMAS26&amp;role=guest"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-2.5">Click QR code to enlarge</p>
+
+                            <!-- Room Code Display -->
+                            <div class="mt-5 py-3 px-4 rounded-2xl bg-midnight-950/80 border border-white/10 flex items-center justify-between">
+                                <span class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">Room Code</span>
+                                <span id="host-room-code-text" class="text-lg font-black tracking-widest text-champagne-400">XMAS26</span>
+                            </div>
+
+                            <!-- Helpful Banner ONLY while inside Gemini Sandbox Preview -->
+                            <div id="preview-url-notice" class="mt-4 p-3.5 rounded-2xl bg-champagne-400/10 border border-champagne-400/30 text-left space-y-2">
+                                <p class="text-[11px] text-champagne-200 leading-relaxed">
+                                    <strong>✨ Ready to put this online for free?</strong> Click <strong>🚀 Host Free Website</strong> at the top right to download this exact app and drop it onto Tiiny.host in 15 seconds.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-white/10">
+                            <button onclick="copyGuestLink()" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-xs transition active:scale-95">
+                                📋 Copy Guest Voting Link
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 2. SLEEK MOBILE VOTER VIEW (& PRIVATE HOST REMOTE)    -->
+        <!-- ===================================================== -->
+        <section id="view-vote" class="hidden max-w-md mx-auto">
+
+            <!-- PRIVATE ADMIN REMOTE (Visible ONLY when unlocked via Private Admin QR) -->
+            <div id="mobile-admin-remote" class="hidden gala-panel rounded-3xl p-4 mb-4 border-champagne-400/60">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-1.5">
+                        <span>👑</span>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-champagne-300">Presenter Remote</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="remote-vote-count" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">
+                            0 votes
+                        </span>
+                        <button onclick="openSetupModal()" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-semibold text-[11px]">
+                            ⚙️ Edit
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <button onclick="prevQuestion()" class="py-2.5 px-3 rounded-xl bg-white/5 border border-white/10 font-bold text-xs text-white active:scale-95 transition">
+                        ◀ Previous
+                    </button>
+                    <button onclick="nextQuestion()" class="py-2.5 px-3 rounded-xl gold-btn font-extrabold text-xs active:scale-95 transition">
+                        Next Award ▶
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-remote-suspense" onclick="toggleHideResults()" class="py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-slate-200 font-semibold text-xs active:scale-95 transition">
+                        🙈 Hide Scores
+                    </button>
+                    <button id="btn-remote-lock" onclick="toggleLockPoll()" class="py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-slate-200 font-semibold text-xs active:scale-95 transition">
+                        🔒 Lock Poll
+                    </button>
+                </div>
+            </div>
+
+            <!-- GUEST BALLOT CARD -->
+            <div class="gala-panel rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="vote-round-badge" class="px-3 py-1 rounded-full bg-champagne-400/15 border border-champagne-400/35 text-champagne-300 font-bold text-[11px] uppercase tracking-wider">
+                        Award 1 of 7
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                        <span>🔒</span> Anonymous Ballot
+                    </span>
+                </div>
+
+                <h1 id="vote-q-title" class="font-serif text-2xl sm:text-3xl font-bold text-white leading-snug mb-2">
+                    🏆 The Delulu Award
+                </h1>
+                <p id="vote-q-subtitle" class="text-xs sm:text-sm text-slate-300/90 leading-relaxed mb-4">
+                    Has an unwavering belief that everything will work out, despite all evidence suggesting otherwise.
+                </p>
+
+                <div id="vote-subset-pill" class="hidden mb-4 px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs font-semibold">
+                    ✨ New Joiner Category: Showing the 11 eligible rookies
+                </div>
+
+                <!-- Floating Emoji Cheer Bar -->
+                <div class="mb-5 p-2.5 rounded-2xl bg-midnight-950/70 border border-white/10">
+                    <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-2 text-center">
+                        Send Live Cheers to the Big Screen
+                    </div>
+                    <div class="grid grid-cols-6 gap-1.5">
+                        <button onclick="sendEmojiReaction('🥂')" class="py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-75 transition text-lg">🥂</button>
+                        <button onclick="sendEmojiReaction('🎄')" class="py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-75 transition text-lg">🎄</button>
+                        <button onclick="sendEmojiReaction('🔥')" class="py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-75 transition text-lg">🔥</button>
+                        <button onclick="sendEmojiReaction('😂')" class="py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-75 transition text-lg">😂</button>
+                        <button onclick="sendEmojiReaction('👏')" class="py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-75 transition text-lg">👏</button>
+                        <button onclick="sendEmojiReaction('👑')" class="py-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-75 transition text-lg">👑</button>
+                    </div>
+                </div>
+
+                <!-- Locked Poll Message -->
+                <div id="vote-closed-panel" class="hidden py-7 px-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center mb-4">
+                    <div class="text-3xl mb-1.5">🔒</div>
+                    <h3 class="text-base font-bold text-white">Voting Closed for This Award</h3>
+                    <p class="text-xs text-slate-400 mt-1">Watch the Big Screen for the next category!</p>
+                </div>
+
+                <!-- VOTE CAST CONFIRMATION + REALTIME MOBILE STANDINGS -->
+                <div id="vote-done-panel" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-center">
+                        <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center mx-auto mb-2 text-lg font-bold">✓</div>
+                        <h3 class="text-sm font-bold text-emerald-300">Ballot Submitted</h3>
+                        <p class="text-xs text-slate-300 mt-1">
+                            Your vote: <strong id="vote-chosen-name" class="text-champagne-300">Nominee</strong>
+                        </p>
+                        <button id="btn-change-vote" onclick="allowChangeVote()" class="mt-3 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300 font-medium transition">
+                            Change selection
+                        </button>
+                    </div>
+
+                    <!-- Live Standings on Phone -->
+                    <div class="p-4 rounded-2xl bg-midnight-950/75 border border-white/10">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-champagne-300">Live Standings</h4>
+                            <span id="mobile-live-total" class="text-[11px] font-medium text-slate-400">0 votes</span>
+                        </div>
+
+                        <div id="mobile-suspense-msg" class="hidden py-6 text-center">
+                            <div class="text-2xl mb-1.5">✉️</div>
+                            <p class="text-xs font-semibold text-champagne-200">Suspense Mode Active</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Results will appear here as soon as the envelope opens!</p>
+                        </div>
+
+                        <div id="mobile-standings-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- SEARCHABLE COLLEAGUE BALLOT -->
+                <div id="vote-ballot-panel" class="space-y-3">
+                    <div class="relative">
+                        <input id="vote-search-input" type="text" oninput="renderMobileView()" placeholder="🔍 Search colleague..." class="w-full pl-4 pr-9 py-3 rounded-2xl bg-midnight-950/90 border border-white/15 focus:border-champagne-400 focus:outline-none text-sm text-white placeholder-slate-500">
+                        <button id="btn-clear-search" onclick="clearMobileSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div id="vote-nominees-list" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: 1-CLICK FREE WEBSITE HOSTING WIZARD              -->
+    <!-- ========================================================= -->
+    <div id="publish-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="gala-panel rounded-3xl max-w-lg w-full p-6 sm:p-7 border border-champagne-400/50">
+            <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full bg-champagne-400/15 border border-champagne-400/35 text-champagne-300 text-xs font-bold uppercase tracking-wider">
+                    🚀 Put Online Free in 15 Seconds
+                </span>
+                <button onclick="closePublishModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white">✕</button>
+            </div>
+
+            <h2 class="font-serif text-2xl font-bold text-white mb-2">Get Your Live HTTPS Website</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+                Follow these 2 effortless steps to put this exact luxury voting site online so all 37 phones can scan the QR code and vote in real time:
+            </p>
+
+            <div class="space-y-3.5 mb-6">
+                <!-- Step 1 -->
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="text-xs font-bold text-champagne-300 uppercase tracking-wider">Step 1</div>
+                        <div class="text-sm font-bold text-white mt-0.5">Download ready-made <code>index.html</code></div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Includes all 7 awards, 37 names &amp; real-time sync.</p>
+                    </div>
+                    <button onclick="downloadReadyHtmlFile()" class="px-4 py-2.5 rounded-xl gold-btn font-extrabold text-xs flex-shrink-0">
+                        ⬇️ Download File
+                    </button>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+                    <div class="text-xs font-bold text-champagne-300 uppercase tracking-wider">Step 2</div>
+                    <div class="text-sm font-bold text-white">Drag &amp; drop <code>index.html</code> onto a free host:</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <a href="https://tiiny.host" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-center text-xs font-bold text-white transition">
+                            🌐 Open Tiiny.host ↗
+                        </a>
+                        <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-center text-xs font-bold text-white transition">
+                            ⚡ Open Netlify Drop ↗
+                        </a>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Once uploaded, open your new <code>https://...</code> link on the Big Screen—both QR codes (Guest Voter QR &amp; Private Admin QR) will work automatically!
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="closePublishModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs">
+                Got It
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: ENLARGED PUBLIC VOTER QR                         -->
+    <!-- ========================================================= -->
+    <div id="voter-qr-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="gala-panel rounded-3xl max-w-md w-full p-6 text-center">
+            <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold uppercase">Guest Voter QR</span>
+                <button onclick="closeVoterQrZoomModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white">✕</button>
+            </div>
+            <h2 class="font-serif text-2xl font-bold text-white mb-1">Scan With Phone Camera</h2>
+            <p class="text-xs text-slate-400 mb-5">Opens directly in anonymous Guest Voter mode.</p>
+
+            <div class="inline-block bg-white p-5 rounded-3xl shadow-2xl ring-4 ring-champagne-400/40">
+                <div id="zoom-public-qrcode" class="w-[260px] h-[260px] flex items-center justify-center mx-auto" title="https://08uz5o9ph3xmoe8jft4rnie94377be5090e2b0ydx6l546xg42-h1039199418.scf.usercontent.googhttps://08uz5o9ph3xmoe8jft4rnie94377be5090e2b0ydx6l546xg42-h1039199418.scf.usercontent.goog/1e3f4812-641e-4f90-8738-bb48cc8e751c?room=XMAS26&amp;role=guest"></div>
+            </div>
+
+            <button onclick="closeVoterQrZoomModal()" class="mt-6 w-full py-3 rounded-xl gold-btn font-extrabold text-xs">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: PRIVATE HOST ADMIN REMOTE QR                     -->
+    <!-- ========================================================= -->
+    <div id="admin-qr-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="gala-panel rounded-3xl max-w-lg w-full p-6 border border-champagne-400/50">
+            <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full bg-champagne-400/15 border border-champagne-400/35 text-champagne-300 text-xs font-bold uppercase">
+                    👑 Private Presenter Remote QR
+                </span>
+                <button onclick="closeAdminQrModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white">✕</button>
+            </div>
+
+            <h2 class="font-serif text-2xl font-bold text-white mb-1">Host Phone Remote Control</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+                Scan this private QR on <strong>your own phone</strong>. Unlike the public QR on the projector, this unlocks <strong>Next/Prev Award</strong> and <strong>Suspense Reveal</strong> controls on your mobile screen.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-5 bg-midnight-950/80 p-4 rounded-2xl border border-white/10 mb-5">
+                <div class="bg-white p-3.5 rounded-2xl ring-2 ring-champagne-400 flex-shrink-0">
+                    <div id="private-admin-qrcode" class="w-[164px] h-[164px] flex items-center justify-center" title="https://08uz5o9ph3xmoe8jft4rnie94377be5090e2b0ydx6l546xg42-h1039199418.scf.usercontent.googhttps://08uz5o9ph3xmoe8jft4rnie94377be5090e2b0ydx6l546xg42-h1039199418.scf.usercontent.goog/1e3f4812-641e-4f90-8738-bb48cc8e751c?room=XMAS26&amp;role=admin&amp;admin=2026"></div>
+                </div>
+                <div class="space-y-3 text-center sm:text-left flex-1">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Room Code</div>
+                        <div id="admin-modal-room" class="text-lg font-black text-white">XMAS26</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Secret Host Key</div>
+                        <div id="admin-modal-pin" class="text-lg font-black text-champagne-400 tracking-widest">2026</div>
+                    </div>
+                    <button onclick="copyAdminLink()" class="w-full py-2.5 px-4 rounded-xl gold-btn font-extrabold text-xs">
+                        📋 Copy Private Admin Link
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="closeAdminQrModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 4: EDIT QUESTIONS, ROSTER & ROOM SETTINGS           -->
+    <!-- ========================================================= -->
+    <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="gala-panel rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                <h2 class="font-serif text-xl font-bold text-white">Awards &amp; Roster Settings</h2>
+                <button onclick="closeSetupModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white">✕</button>
+            </div>
+
+            <div class="px-6 pt-3 border-b border-white/10 flex gap-2 overflow-x-auto">
+                <button id="tab-btn-questions" onclick="switchSetupTab('questions')" class="px-4 py-2 rounded-t-xl font-bold text-xs bg-champagne-400 text-midnight-950">
+                    Awards (7)
+                </button>
+                <button id="tab-btn-people" onclick="switchSetupTab('people')" class="px-4 py-2 rounded-t-xl font-bold text-xs text-slate-400 hover:text-white">
+                    Team Roster (37)
+                </button>
+                <button id="tab-btn-controls" onclick="switchSetupTab('controls')" class="px-4 py-2 rounded-t-xl font-bold text-xs text-slate-400 hover:text-white">
+                    Room &amp; Reset
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1 space-y-4">
+                <!-- Questions Tab -->
+                <div id="tab-panel-questions" class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-slate-400">Switch active award or edit titles &amp; subtitles live.</p>
+                        <button onclick="addNewQuestion()" class="px-3.5 py-1.5 rounded-xl gold-btn font-extrabold text-xs">+ Add Award</button>
+                    </div>
+                    <div id="admin-questions-list" class="space-y-3"></div>
+                </div>
+
+                <!-- People Tab -->
+                <div id="tab-panel-people" class="hidden space-y-4">
+                    <div class="flex gap-2">
+                        <input id="new-person-input" type="text" placeholder="Add colleague full name..." class="flex-1 px-3.5 py-2 rounded-xl bg-midnight-950 border border-white/15 text-sm text-white focus:border-champagne-400 focus:outline-none" onkeydown="if(event.key==='Enter') addPersonToRoster()">
+                        <button onclick="addPersonToRoster()" class="px-4 py-2 rounded-xl gold-btn font-extrabold text-xs">+ Add</button>
+                    </div>
+                    <div id="admin-people-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Controls Tab -->
+                <div id="tab-panel-controls" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                            <label class="block text-xs font-bold text-champagne-300">Party Room Code</label>
+                            <div class="flex gap-2">
+                                <input id="input-room-code" type="text" maxlength="10" class="flex-1 px-3 py-2 rounded-xl bg-midnight-950 border border-white/15 text-sm font-black uppercase text-white">
+                                <button onclick="changeRoomCode()" class="px-3.5 py-2 rounded-xl gold-btn font-extrabold text-xs">Apply</button>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                            <label class="block text-xs font-bold text-champagne-300">Manage Ballots</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="simulateVotes(10)" class="px-3 py-2 rounded-xl bg-white/10 text-white font-semibold text-xs">⚡ +10 Demo Votes</button>
+                                <button onclick="resetAllVotesAllRounds()" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-200 font-semibold text-xs">🗑️ Reset All 7 Rounds</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 border-t border-white/10 flex justify-end">
+                <button onclick="saveAndCloseSetupModal()" class="px-6 py-2.5 rounded-xl gold-btn font-extrabold text-xs">
+                    ✓ Save &amp; Sync Live
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC (IN-MEMORY + MULTI-BROKER MQTT SYNC)    -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. Complete 37-Person Team Roster & 11 New Joiners
+        const ALL_TEAM_NAMES = [
+            "Andrea Calafiore", "Arturs Juzenko", "Ashutosh Saurabh", "Asier Domaica",
+            "Azur Melling", "Bhanu Sharma", "Bruce Broadbent", "Carlotta Lanciaprima",
+            "Carmen D'Onise", "Danni Kavanagh", "Debbie Benjamin", "Gabriela Profir",
+            "Irene Micco", "Jake Adams", "Jianjian Yu", "Joe D’Souza",
+            "Karan Sohal", "L-A Benoit", "Leon Suarez Rojas", "Liam Marshall",
+            "Linh Nguyen", "Louis Naylor", "Michael Trevarrow", "Nady Ghanem",
+            "Odhran Clancy", "Ola Quadrio", "Omkar Ketkar", "Said Yılmaz",
+            "Sally Lau", "Savannah Smith", "Simon Hofmeister", "Sophie Marcuccilli",
+            "Spencer Scheinert", "Trusha Ghelani", "Will Strong", "Yajing Liu",
+            "Zubeir Bheekharry"
+        ];
+
+        const NEW_JOINER_NAMES = new Set([
+            "Arturs Juzenko", "Bruce Broadbent", "Carlotta Lanciaprima", "Gabriela Profir",
+            "L-A Benoit", "Liam Marshall", "Linh Nguyen", "Michael Trevarrow",
+            "Nady Ghanem", "Said Yılmaz", "Sophie Marcuccilli"
+        ]);
+
+        function slugId(name, idx) {
+            return 'p_' + idx + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function buildDefaultPollData(adminPin) {
+            const masterPeople = ALL_TEAM_NAMES.map((name, idx) => ({
+                id: slugId(name, idx),
+                name,
+                isNewJoiner: NEW_JOINER_NAMES.has(name)
+            }));
+            const rookieIds = masterPeople.filter(p => p.isNewJoiner).map(p => p.id);
+
+            return {
+                version: 4,
+                adminPin: adminPin || '2026',
+                activeQuestionIndex: 0,
+                hideResults: false,
+                isLocked: false,
+                updatedAt: Date.now(),
+                masterPeople,
+                questions: [
+                    {
+                        id: 'q_delulu',
+                        title: '🏆 The Delulu Award',
+                        subtitle: 'Has an unwavering belief that everything will work out, despite all evidence suggesting otherwise.',
+                        allowedIds: null,
+                        ballots: {},
+                        simVotes: {}
+                    },
+                    {
+                        id: 'q_royalty',
+                        title: '🏆 The People’s Prince/Princess',
+                        subtitle: 'Universally adored. A national treasure of the office.',
+                        allowedIds: null,
+                        ballots: {},
+                        simVotes: {}
+                    },
+                    {
+                        id: 'q_unbothered',
+                        title: '🏆 The Unbothered Icon',
+                        subtitle: 'Remains suspiciously calm while everything around them is falling apart.',
+                        allowedIds: null,
+                        ballots: {},
+                        simVotes: {}
+                    },
+                    {
+                        id: 'q_lark',
+                        title: '🏆 The Lark Celebrity',
+                        subtitle: 'Physically impossible to escape their messages.',
+                        allowedIds: null,
+                        ballots: {},
+                        simVotes: {}
+                    },
+                    {
+                        id: 'q_clown',
+                        title: '🏆 Class Clown',
+                        subtitle: 'Never fails to make the team laugh, usually at the most inappropriate moment.',
+                        allowedIds: null,
+                        ballots: {},
+                        simVotes: {}
+                    },
+                    {
+                        id: 'q_rookie',
+                        title: '🏆 Rookie of the Year',
+                        subtitle: 'Has been here five minutes but already knows all the gossip and acts like they own the place.',
+                        allowedIds: rookieIds,
+                        ballots: {},
+                        simVotes: {}
+                    },
+                    {
+                        id: 'q_dressed',
+                        title: '🏆 Best Dressed Male & Female',
+                        subtitle: 'Got invited to the Christmas party but clearly thought it was the Met Gala.',
+                        allowedIds: null,
+                        ballots: {},
+                        simVotes: {}
+                    }
+                ]
+            };
+        }
+
+        // 2. Role & Session Initialization (Strictly separating Guest QR vs Admin QR)
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramRoom = (urlParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const paramRole = (urlParams.get('role') || '').toLowerCase();
+        const paramAdminKey = (urlParams.get('admin') || '').trim();
+
+        const CLIENT_ID = 'c_' + Math.random().toString(36).substring(2, 10);
+        const VOTER_ID = 'v_' + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
+
+        const initialRoom = paramRoom || 'XMAS26';
+        const isStrictGuest = paramRole === 'guest';
+        const isAdmin = isStrictGuest ? false : (Boolean(paramAdminKey) || !paramRoom);
+        const defaultPin = paramAdminKey || '2026';
+        const initialMode = (isStrictGuest || paramRole === 'admin') ? 'vote' : 'host';
+
+        const state = {
+            roomCode: initialRoom,
+            adminPin: defaultPin,
+            isAdmin: isAdmin,
+            isStrictGuest: isStrictGuest,
+            mode: initialMode,
+            showAllOnHost: false,
+            changingVoteForQ: null,
+            pollData: buildDefaultPollData(defaultPin)
+        };
+
+        // 3. Multi-Broker MQTT WebSocket Engine + BroadcastChannel
+        const BROKERS = [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt',
+            'wss://test.mosquitto.org:8081/mqtt'
+        ];
+        let brokerIndex = 0;
+        let mqttClient = null;
+        let localChannel = null;
+        let wsRestrictedInEnv = false;
+
+        // Guard WebSocket constructor so sandboxed preview environments never throw an uncaught SecurityError
+        (function guardWebSocketForSandbox() {
+            const NativeWS = window.WebSocket;
+            if (!NativeWS) return;
+            const SafeWS = function(url, protocols) {
+                try {
+                    return protocols !== undefined ? new NativeWS(url, protocols) : new NativeWS(url);
+                } catch (err) {
+                    wsRestrictedInEnv = true;
+                    const fallbackSocket = {
+                        readyState: 3,
+                        send() {},
+                        close() {},
+                        addEventListener() {},
+                        removeEventListener() {}
+                    };
+                    setTimeout(() => {
+                        if (typeof fallbackSocket.onerror === 'function') fallbackSocket.onerror(err);
+                        if (typeof fallbackSocket.onclose === 'function') fallbackSocket.onclose({ code: 1006 });
+                    }, 0);
+                    return fallbackSocket;
+                }
+            };
+            SafeWS.prototype = NativeWS.prototype;
+            SafeWS.CONNECTING = NativeWS.CONNECTING;
+            SafeWS.OPEN = NativeWS.OPEN;
+            SafeWS.CLOSING = NativeWS.CLOSING;
+            SafeWS.CLOSED = NativeWS.CLOSED;
+            window.WebSocket = SafeWS;
+        })();
+
+        try {
+            if ('BroadcastChannel' in window) {
+                localChannel = new BroadcastChannel('gala_awards_2026_sync');
+                localChannel.onmessage = (ev) => {
+                    if (ev.data && ev.data.room === state.roomCode) {
+                        handleIncomingPacket(ev.data.type, ev.data.payload);
+                    }
+                };
+            }
+        } catch (e) {}
+
+        function getTopics(room) {
+            const base = `gala_awards_2026_v4/${room}`;
+            return {
+                state: `${base}/state`,
+                vote: `${base}/vote`,
+                reaction: `${base}/reaction`,
+                syncReq: `${base}/syncreq`
+            };
+        }
+
+        function updateSyncStatusUI(status, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            const badge = document.getElementById('sync-badge');
+            if (!dot || !label || !badge) return;
+
+            if (status === 'online') {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/25';
+            }
+            label.textContent = text;
+        }
+
+        function connectRealtime() {
+            // In Canvas preview, external WebSockets are disallowed; use local preview sync cleanly
+            if (isSandboxPreviewOrigin() || wsRestrictedInEnv) {
+                updateSyncStatusUI('online', `Preview Ready • ${state.roomCode}`);
+                return;
+            }
+            if (typeof mqtt === 'undefined') return;
+            if (mqttClient) {
+                try { mqttClient.end(true); } catch (e) {}
+            }
+
+            const brokerUrl = BROKERS[brokerIndex % BROKERS.length];
+            updateSyncStatusUI('connecting', 'Connecting...');
+
+            try {
+                mqttClient = mqtt.connect(brokerUrl, {
+                    clientId: 'gala26_' + CLIENT_ID + '_' + Math.random().toString(16).slice(2, 6),
+                    clean: true,
+                    connectTimeout: 5500,
+                    reconnectPeriod: 3000
+                });
+            } catch (err) {
+                wsRestrictedInEnv = true;
+                updateSyncStatusUI('online', `Preview Ready • ${state.roomCode}`);
+                return;
+            }
+
+            mqttClient.on('connect', () => {
+                updateSyncStatusUI('online', `Live • ${state.roomCode}`);
+                const t = getTopics(state.roomCode);
+                mqttClient.subscribe([t.state, t.vote, t.reaction, t.syncReq], { qos: 0 }, () => {
+                    if (state.isAdmin && state.mode === 'host') {
+                        broadcastRoomState();
+                    } else {
+                        publishPacket('syncReq', { sender: CLIENT_ID });
+                    }
+                });
+            });
+
+            mqttClient.on('message', (topic, messageBuffer) => {
+                try {
+                    const data = JSON.parse(messageBuffer.toString());
+                    const t = getTopics(state.roomCode);
+                    if (topic === t.state) handleIncomingPacket('state', data);
+                    else if (topic === t.vote) handleIncomingPacket('vote', data);
+                    else if (topic === t.reaction) handleIncomingPacket('reaction', data);
+                    else if (topic === t.syncReq) handleIncomingPacket('syncReq', data);
+                } catch (e) {}
+            });
+
+            mqttClient.on('error', () => {
+                if (wsRestrictedInEnv) {
+                    try { mqttClient.end(true); } catch (e) {}
+                    updateSyncStatusUI('online', `Preview Ready • ${state.roomCode}`);
+                    return;
+                }
+                brokerIndex++;
+                if (brokerIndex < BROKERS.length * 2) connectRealtime();
+            });
+        }
+
+        function publishPacket(type, payload, retain = false) {
+            if (localChannel) {
+                try { localChannel.postMessage({ room: state.roomCode, type, payload }); } catch (e) {}
+            }
+            if (mqttClient && mqttClient.connected) {
+                const topic = getTopics(state.roomCode)[type];
+                if (topic) mqttClient.publish(topic, JSON.stringify(payload), { qos: 0, retain });
+            }
+        }
+
+        function broadcastRoomState() {
+            state.pollData.adminPin = state.adminPin;
+            state.pollData.updatedAt = Date.now();
+            publishPacket('state', { sender: CLIENT_ID, pollData: state.pollData }, true);
+        }
+
+        function handleIncomingPacket(type, payload) {
+            if (!payload || payload.sender === CLIENT_ID) return;
+
+            if (type === 'syncReq') {
+                if (state.isAdmin && state.mode === 'host') broadcastRoomState();
+                return;
+            }
+
+            if (type === 'reaction' && payload.emoji) {
+                spawnFloatingEmoji(payload.emoji);
+                return;
+            }
+
+            if (type === 'vote' && payload.questionId && payload.voterId && payload.nomineeId) {
+                const q = state.pollData.questions.find(item => item.id === payload.questionId);
+                if (q) {
+                    if (!q.ballots) q.ballots = {};
+                    q.ballots[payload.voterId] = payload.nomineeId;
+                    playSoftPopSound();
+                    renderAll();
+                    if (state.isAdmin && state.mode === 'host') broadcastRoomState();
+                }
+                return;
+            }
+
+            if (type === 'state' && payload.pollData) {
+                const incoming = payload.pollData;
+                const prevHidden = state.pollData.hideResults;
+
+                const mergedQuestions = incoming.questions.map(incQ => {
+                    const localQ = state.pollData.questions.find(lq => lq.id === incQ.id);
+                    return {
+                        ...incQ,
+                        ballots: { ...(localQ?.ballots || {}), ...(incQ.ballots || {}) },
+                        simVotes: incQ.simVotes || {}
+                    };
+                });
+
+                state.pollData = { ...incoming, questions: mergedQuestions };
+                if (prevHidden && !state.pollData.hideResults) {
+                    launchConfetti();
+                    playFanfareSound();
+                }
+                renderAll();
+            }
+        }
+
+        // 4. Standings & Voting Actions
+        function getActiveQuestion() {
+            const idx = Math.max(0, Math.min(state.pollData.activeQuestionIndex || 0, state.pollData.questions.length - 1));
+            state.pollData.activeQuestionIndex = idx;
+            return state.pollData.questions[idx];
+        }
+
+        function getEligibleNominees(question) {
+            if (Array.isArray(question.allowedIds) && question.allowedIds.length > 0) {
+                const set = new Set(question.allowedIds);
+                return state.pollData.masterPeople.filter(p => set.has(p.id));
+            }
+            return state.pollData.masterPeople;
+        }
+
+        function computeStandings(question) {
+            const eligible = getEligibleNominees(question);
+            const counts = {};
+            eligible.forEach(p => { counts[p.id] = 0; });
+
+            if (question.ballots) {
+                Object.values(question.ballots).forEach(nId => {
+                    if (counts[nId] !== undefined) counts[nId]++;
+                });
+            }
+            if (question.simVotes) {
+                Object.entries(question.simVotes).forEach(([nId, qty]) => {
+                    if (counts[nId] !== undefined) counts[nId] += (Number(qty) || 0);
+                });
+            }
+
+            let totalVotes = 0;
+            const list = eligible.map(p => {
+                const v = counts[p.id] || 0;
+                totalVotes += v;
+                return { ...p, votes: v };
+            });
+
+            list.sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
+            list.forEach(item => {
+                item.pct = totalVotes > 0 ? Math.round((item.votes / totalVotes) * 100) : 0;
+            });
+
+            return { list, totalVotes };
+        }
+
+        window.castAnonymousVote = function(nomineeId) {
+            if (state.pollData.isLocked) {
+                showToast('🔒 Voting is closed for this award.', 'amber');
+                return;
+            }
+            const q = getActiveQuestion();
+            if (!q.ballots) q.ballots = {};
+            q.ballots[VOTER_ID] = nomineeId;
+            state.changingVoteForQ = null;
+
+            playVoteSuccessSound();
+            renderAll();
+
+            publishPacket('vote', {
+                sender: CLIENT_ID,
+                questionId: q.id,
+                voterId: VOTER_ID,
+                nomineeId
+            });
+
+            if (state.isAdmin) broadcastRoomState();
+            const person = state.pollData.masterPeople.find(p => p.id === nomineeId);
+            showToast(`✓ Voted for ${person ? person.name : 'Nominee'}`, 'emerald');
+        };
+
+        window.allowChangeVote = function() {
+            if (state.pollData.isLocked) return;
+            state.changingVoteForQ = getActiveQuestion().id;
+            renderMobileView();
+        };
+
+        window.clearMobileSearch = function() {
+            const inp = document.getElementById('vote-search-input');
+            if (inp) inp.value = '';
+            renderMobileView();
+        };
+
+        window.sendEmojiReaction = function(emoji) {
+            spawnFloatingEmoji(emoji);
+            publishPacket('reaction', { sender: CLIENT_ID, emoji });
+        };
+
+        function spawnFloatingEmoji(emoji) {
+            const layer = document.getElementById('reaction-layer');
+            if (!layer) return;
+            const el = document.createElement('div');
+            el.className = 'floating-emoji select-none';
+            el.textContent = emoji;
+            el.style.left = `${10 + Math.random() * 80}%`;
+            layer.appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+        }
+
+        // 5. Presenter / Host Controls
+        function requireAdmin() {
+            return state.isAdmin && !state.isStrictGuest;
+        }
+
+        window.prevQuestion = function() {
+            if (!requireAdmin()) return;
+            if (state.pollData.activeQuestionIndex > 0) {
+                state.pollData.activeQuestionIndex--;
+                state.changingVoteForQ = null;
+                broadcastRoomState();
+                renderAll();
+            }
+        };
+
+        window.nextQuestion = function() {
+            if (!requireAdmin()) return;
+            if (state.pollData.activeQuestionIndex < state.pollData.questions.length - 1) {
+                state.pollData.activeQuestionIndex++;
+                state.changingVoteForQ = null;
+                broadcastRoomState();
+                renderAll();
+            } else {
+                launchConfetti();
+                showToast('🎉 Final Award Reached!', 'gold');
+            }
+        };
+
+        window.jumpToQuestion = function(idx) {
+            if (!requireAdmin()) return;
+            state.pollData.activeQuestionIndex = idx;
+            broadcastRoomState();
+            renderAll();
+            renderAdminQuestionsList();
+        };
+
+        window.toggleHideResults = function() {
+            if (!requireAdmin()) return;
+            const wasHidden = state.pollData.hideResults;
+            state.pollData.hideResults = !wasHidden;
+            broadcastRoomState();
+            renderAll();
+            if (wasHidden) {
+                launchConfetti();
+                playFanfareSound();
+            }
+        };
+
+        window.revealResultsWithFanfare = function() {
+            if (!requireAdmin()) return;
+            state.pollData.hideResults = false;
+            broadcastRoomState();
+            renderAll();
+            launchConfetti();
+            playFanfareSound();
+        };
+
+        window.toggleLockPoll = function() {
+            if (!requireAdmin()) return;
+            state.pollData.isLocked = !state.pollData.isLocked;
+            broadcastRoomState();
+            renderAll();
+        };
+
+        window.toggleShowAllNominees = function() {
+            state.showAllOnHost = !state.showAllOnHost;
+            renderHostView();
+        };
+
+        window.switchMode = function(m) {
+            state.mode = m;
+            renderAll();
+        };
+
+        window.simulateVotes = function(count = 8) {
+            if (!requireAdmin()) return;
+            const q = getActiveQuestion();
+            const eligible = getEligibleNominees(q);
+            if (!q.simVotes) q.simVotes = {};
+            for (let i = 0; i < count; i++) {
+                const pick = eligible[Math.floor(Math.random() * eligible.length)];
+                q.simVotes[pick.id] = (q.simVotes[pick.id] || 0) + 1;
+            }
+            playSoftPopSound();
+            broadcastRoomState();
+            renderAll();
+        };
+
+        window.resetCurrentQuestionVotes = function() {
+            if (!requireAdmin()) return;
+            const q = getActiveQuestion();
+            q.ballots = {};
+            q.simVotes = {};
+            broadcastRoomState();
+            renderAll();
+            showToast('↺ Round reset to 0 votes', 'gold');
+        };
+
+        window.resetAllVotesAllRounds = function() {
+            if (!requireAdmin()) return;
+            state.pollData.questions.forEach(q => { q.ballots = {}; q.simVotes = {}; });
+            broadcastRoomState();
+            renderAll();
+            showToast('🗑️ All 7 rounds cleared', 'emerald');
+        };
+
+        // 6. Dual QR Codes & 1-Click Ready-to-Host HTML Exporter
+        function isSandboxPreviewOrigin() {
+            const proto = window.location.protocol;
+            const host = window.location.hostname || '';
+            return (
+                proto === 'blob:' ||
+                proto === 'data:' ||
+                proto === 'file:' ||
+                proto === 'about:' ||
+                host.includes('googleusercontent.com') ||
+                host.includes('usercontent.goog') ||
+                window.location.origin === 'null'
+            );
+        }
+
+        function getBaseUrl() {
+            return `${window.location.origin}${window.location.pathname}`;
+        }
+
+        function getPublicVoterUrl() {
+            const base = getBaseUrl();
+            const sep = base.includes('?') ? '&' : '?';
+            return `${base}${sep}room=${encodeURIComponent(state.roomCode)}&role=guest`;
+        }
+
+        function getPrivateAdminUrl() {
+            const base = getBaseUrl();
+            const sep = base.includes('?') ? '&' : '?';
+            return `${base}${sep}room=${encodeURIComponent(state.roomCode)}&role=admin&admin=${encodeURIComponent(state.adminPin)}`;
+        }
+
+        function renderQrInto(id, text, size) {
+            const el = document.getElementById(id);
+            if (!el || typeof QRCode === 'undefined') return;
+            el.innerHTML = '';
+            try {
+                new QRCode(el, {
+                    text,
+                    width: size,
+                    height: size,
+                    colorDark: '#060911',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {}
+        }
+
+        function refreshAllQrCodes() {
+            renderQrInto('public-qrcode', getPublicVoterUrl(), 192);
+            renderQrInto('zoom-public-qrcode', getPublicVoterUrl(), 260);
+            if (state.isAdmin) renderQrInto('private-admin-qrcode', getPrivateAdminUrl(), 164);
+
+            const inPreview = isSandboxPreviewOrigin();
+            const notice = document.getElementById('preview-url-notice');
+            const pubBtn = document.getElementById('btn-publish-wizard');
+            if (notice) notice.classList.toggle('hidden', !inPreview);
+            if (pubBtn) pubBtn.classList.toggle('hidden', !inPreview);
+        }
+
+        // Export clean standalone index.html for 1-click free hosting on Tiiny.host / Netlify Drop
+        window.openPublishModal = function() {
+            document.getElementById('publish-modal').classList.remove('hidden');
+        };
+        window.closePublishModal = function() {
+            document.getElementById('publish-modal').classList.add('hidden');
+        };
+
+        window.downloadReadyHtmlFile = function() {
+            try {
+                const clone = document.documentElement.cloneNode(true);
+                // Clean transient runtime DOM nodes so the uploaded file boots fresh
+                ['snow-layer', 'reaction-layer', 'toast-container', 'public-qrcode', 'zoom-public-qrcode', 'private-admin-qrcode'].forEach(id => {
+                    const node = clone.querySelector('#' + id);
+                    if (node) node.innerHTML = '';
+                });
+                const pubModal = clone.querySelector('#publish-modal');
+                if (pubModal) pubModal.classList.add('hidden');
+
+                const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('⬇️ Downloaded index.html! Now drop it onto Tiiny.host', 'emerald');
+            } catch (e) {
+                showToast('Could not trigger download in this frame.', 'amber');
+            }
+        };
+
+        window.copyGuestLink = function() {
+            copyTextToClipboard(getPublicVoterUrl(), '📋 Guest Voting Link copied!');
+        };
+        window.copyAdminLink = function() {
+            if (!requireAdmin()) return;
+            copyTextToClipboard(getPrivateAdminUrl(), '👑 Private Admin Link copied!');
+        };
+
+        window.openVoterQrZoomModal = function() {
+            refreshAllQrCodes();
+            document.getElementById('voter-qr-modal').classList.remove('hidden');
+        };
+        window.closeVoterQrZoomModal = function() {
+            document.getElementById('voter-qr-modal').classList.add('hidden');
+        };
+        window.openAdminQrModal = function() {
+            if (!requireAdmin()) return;
+            document.getElementById('admin-modal-room').textContent = state.roomCode;
+            document.getElementById('admin-modal-pin').textContent = state.adminPin;
+            refreshAllQrCodes();
+            document.getElementById('admin-qr-modal').classList.remove('hidden');
+        };
+        window.closeAdminQrModal = function() {
+            document.getElementById('admin-qr-modal').classList.add('hidden');
+        };
+
+        // 7. Setup Modal Logic
+        window.openSetupModal = function() {
+            if (!requireAdmin()) return;
+            document.getElementById('input-room-code').value = state.roomCode;
+            renderAdminQuestionsList();
+            renderAdminPeopleList();
+            switchSetupTab('questions');
+            document.getElementById('setup-modal').classList.remove('hidden');
+        };
+        window.closeSetupModal = function() {
+            document.getElementById('setup-modal').classList.add('hidden');
+        };
+        window.saveAndCloseSetupModal = function() {
+            broadcastRoomState();
+            renderAll();
+            closeSetupModal();
+            showToast('✓ Saved & broadcasted live!', 'emerald');
+        };
+
+        window.switchSetupTab = function(tab) {
+            ['questions', 'people', 'controls'].forEach(t => {
+                document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tab-btn-${t}`).className = t === tab
+                    ? 'px-4 py-2 rounded-t-xl font-bold text-xs bg-champagne-400 text-midnight-950'
+                    : 'px-4 py-2 rounded-t-xl font-bold text-xs text-slate-400 hover:text-white';
+            });
+        };
+
+        function renderAdminQuestionsList() {
+            const container = document.getElementById('admin-questions-list');
+            document.getElementById('tab-btn-questions').textContent = `Awards (${state.pollData.questions.length})`;
+            container.innerHTML = state.pollData.questions.map((q, idx) => {
+                const isLive = idx === state.pollData.activeQuestionIndex;
+                const { totalVotes } = computeStandings(q);
+                const isRookie = Array.isArray(q.allowedIds) && q.allowedIds.length > 0;
+                return `
+                    <div class="p-4 rounded-2xl border ${isLive ? 'bg-champagne-400/10 border-champagne-400/50' : 'bg-white/5 border-white/10'} space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isLive ? 'bg-champagne-400 text-midnight-950' : 'bg-white/10 text-slate-300'}">
+                                    Award ${idx + 1} ${isLive ? '• LIVE' : ''}
+                                </span>
+                                <span class="text-xs text-emerald-300 font-semibold">${totalVotes} votes</span>
+                                ${isRookie ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 font-semibold">✨ ${q.allowedIds.length} New Joiners</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${!isLive ? `<button onclick="jumpToQuestion(${idx})" class="px-3 py-1 rounded-lg gold-btn font-bold text-xs">Present Now</button>` : ''}
+                                <button onclick="toggleQuestionRookieFilter(${idx})" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] text-slate-200">
+                                    ${isRookie ? 'Allow All 37' : 'New Joiners Only'}
+                                </button>
+                                ${state.pollData.questions.length > 1 ? `<button onclick="deleteQuestion(${idx})" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-200 text-xs">✕</button>` : ''}
+                            </div>
+                        </div>
+                        <input type="text" value="${escapeHtml(q.title)}" onchange="updateQuestionField(${idx}, 'title', this.value)" class="w-full px-3 py-2 rounded-xl bg-midnight-950 border border-white/10 text-sm font-bold text-white focus:border-champagne-400 focus:outline-none" />
+                        <input type="text" value="${escapeHtml(q.subtitle || '')}" onchange="updateQuestionField(${idx}, 'subtitle', this.value)" class="w-full px-3 py-1.5 rounded-xl bg-midnight-950/60 border border-white/10 text-xs text-slate-300 focus:border-champagne-400 focus:outline-none" />
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.updateQuestionField = function(idx, field, val) {
+            if (state.pollData.questions[idx]) {
+                state.pollData.questions[idx][field] = val;
+                renderAll();
+            }
+        };
+
+        window.toggleQuestionRookieFilter = function(idx) {
+            const q = state.pollData.questions[idx];
+            if (!q) return;
+            q.allowedIds = (Array.isArray(q.allowedIds) && q.allowedIds.length > 0)
+                ? null
+                : state.pollData.masterPeople.filter(p => p.isNewJoiner).map(p => p.id);
+            renderAdminQuestionsList();
+            renderAll();
+        };
+
+        window.addNewQuestion = function() {
+            state.pollData.questions.push({
+                id: 'q_' + Date.now().toString(36),
+                title: '🏆 Bonus Gala Award',
+                subtitle: 'Vote for the colleague who deserves this spotlight!',
+                allowedIds: null,
+                ballots: {},
+                simVotes: {}
+            });
+            renderAdminQuestionsList();
+            renderAll();
+        };
+
+        window.deleteQuestion = function(idx) {
+            if (state.pollData.questions.length <= 1) return;
+            state.pollData.questions.splice(idx, 1);
+            if (state.pollData.activeQuestionIndex >= state.pollData.questions.length) {
+                state.pollData.activeQuestionIndex = state.pollData.questions.length - 1;
+            }
+            renderAdminQuestionsList();
+            renderAll();
+        };
+
+        function renderAdminPeopleList() {
+            const container = document.getElementById('admin-people-list');
+            document.getElementById('tab-btn-people').textContent = `Team Roster (${state.pollData.masterPeople.length})`;
+            container.innerHTML = state.pollData.masterPeople.map((p, idx) => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10">
+                    <div class="truncate">
+                        <span class="text-xs font-semibold text-white">${escapeHtml(p.name)}</span>
+                        ${p.isNewJoiner ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200">Rookie</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="togglePersonNewJoiner(${idx})" class="px-2 py-0.5 rounded bg-white/10 text-[10px] text-slate-300">
+                            ${p.isNewJoiner ? '★ Rookie' : '☆ Regular'}
+                        </button>
+                        <button onclick="removePersonFromRoster(${idx})" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 text-xs">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.addPersonToRoster = function() {
+            const inp = document.getElementById('new-person-input');
+            const name = (inp.value || '').trim();
+            if (!name) return;
+            state.pollData.masterPeople.push({ id: slugId(name, Date.now()), name, isNewJoiner: false });
+            inp.value = '';
+            renderAdminPeopleList();
+            renderAll();
+        };
+
+        window.togglePersonNewJoiner = function(idx) {
+            const p = state.pollData.masterPeople[idx];
+            if (!p) return;
+            p.isNewJoiner = !p.isNewJoiner;
+            const rookieIds = state.pollData.masterPeople.filter(x => x.isNewJoiner).map(x => x.id);
+            state.pollData.questions.forEach(q => {
+                if (q.id === 'q_rookie' || (Array.isArray(q.allowedIds) && q.allowedIds.length > 0)) q.allowedIds = rookieIds;
+            });
+            renderAdminPeopleList();
+            renderAll();
+        };
+
+        window.removePersonFromRoster = function(idx) {
+            state.pollData.masterPeople.splice(idx, 1);
+            renderAdminPeopleList();
+            renderAll();
+        };
+
+        window.changeRoomCode = function() {
+            const raw = (document.getElementById('input-room-code').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (raw.length < 3) return;
+            state.roomCode = raw;
+            connectRealtime();
+            refreshAllQrCodes();
+            renderAll();
+            showToast(`Room switched to ${raw}`, 'emerald');
+        };
+
+        // 8. Rendering Engine
+        function renderAll() {
+            renderHeader();
+            if (state.mode === 'host') {
+                document.getElementById('view-host').classList.remove('hidden');
+                document.getElementById('view-vote').classList.add('hidden');
+                renderHostView();
+            } else {
+                document.getElementById('view-host').classList.add('hidden');
+                document.getElementById('view-vote').classList.remove('hidden');
+                renderMobileView();
+            }
+        }
+
+        function renderHeader() {
+            const adminBar = document.getElementById('header-admin-controls');
+            const roleArea = document.getElementById('header-role-area');
+            const totalQ = state.pollData.questions.length;
+            const curQ = state.pollData.activeQuestionIndex + 1;
+
+            if (state.isAdmin && !state.isStrictGuest) {
+                adminBar.classList.remove('hidden');
+                adminBar.classList.add('flex');
+                document.getElementById('header-round-pill').textContent = `${curQ} / ${totalQ}`;
+
+                const suspBtn = document.getElementById('btn-header-suspense');
+                if (state.pollData.hideResults) {
+                    suspBtn.textContent = '🎉 Reveal Winner';
+                    suspBtn.className = 'px-3 py-1.5 rounded-xl gold-btn text-xs font-extrabold animate-pulse';
+                } else {
+                    suspBtn.textContent = '🙈 Suspense Mode';
+                    suspBtn.className = 'px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold transition';
+                }
+
+                roleArea.innerHTML = `
+                    <div class="inline-flex rounded-xl bg-white/5 p-1 border border-white/10">
+                        <button onclick="switchMode('host')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${state.mode === 'host' ? 'bg-champagne-400 text-midnight-950' : 'text-slate-300 hover:text-white'}">
+                            Big Screen
+                        </button>
+                        <button onclick="switchMode('vote')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${state.mode === 'vote' ? 'bg-champagne-400 text-midnight-950' : 'text-slate-300 hover:text-white'}">
+                            Mobile Preview
+                        </button>
+                    </div>
+                `;
+            } else {
+                adminBar.classList.add('hidden');
+                adminBar.classList.remove('flex');
+                roleArea.innerHTML = `
+                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-champagne-300 text-xs font-semibold">
+                        Guest Ballot
+                    </span>
+                `;
+            }
+        }
+
+        function renderHostView() {
+            const q = getActiveQuestion();
+            const totalQ = state.pollData.questions.length;
+            const curIdx = state.pollData.activeQuestionIndex;
+            const { list, totalVotes } = computeStandings(q);
+            const isSubset = Array.isArray(q.allowedIds) && q.allowedIds.length > 0;
+
+            document.getElementById('host-round-badge').textContent = `Award ${curIdx + 1} of ${totalQ}`;
+            document.getElementById('host-q-title').textContent = q.title;
+            document.getElementById('host-q-subtitle').textContent = q.subtitle || '';
+            document.getElementById('host-total-votes').textContent = totalVotes;
+            document.getElementById('host-room-code-text').textContent = state.roomCode;
+
+            const statusBadge = document.getElementById('host-status-badge');
+            if (state.pollData.isLocked) {
+                statusBadge.className = 'px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 font-semibold text-xs';
+                statusBadge.textContent = '🔒 Voting Closed';
+            } else {
+                statusBadge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold text-xs flex items-center gap-1.5';
+                statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>Voting Open</span>';
+            }
+
+            const subsetBadge = document.getElementById('host-subset-badge');
+            subsetBadge.classList.toggle('hidden', !isSubset);
+            if (isSubset) subsetBadge.textContent = `✨ ${list.length} New Joiners Eligible`;
+
+            const suspensePanel = document.getElementById('host-suspense-panel');
+            const leaderboardPanel = document.getElementById('host-leaderboard-panel');
+
+            if (state.pollData.hideResults) {
+                suspensePanel.classList.remove('hidden');
+                leaderboardPanel.classList.add('hidden');
+                document.getElementById('suspense-vote-counter').textContent = totalVotes;
+                return;
+            }
+
+            suspensePanel.classList.add('hidden');
+            leaderboardPanel.classList.remove('hidden');
+
+            // Top 3 Podium Cards
+            const top3 = list.slice(0, 3);
+            const podiumStyles = [
+                { medal: '👑', tag: '1st Place', cls: 'border-champagne-400/70 bg-gradient-to-b from-champagne-400/15 to-white/[0.02] shadow-xl' },
+                { medal: '🥈', tag: '2nd Place', cls: 'border-white/15 bg-white/[0.03]' },
+                { medal: '🥉', tag: '3rd Place', cls: 'border-amber-600/35 bg-white/[0.03]' }
+            ];
+
+            document.getElementById('host-podium-grid').innerHTML = top3.map((p, idx) => {
+                const st = podiumStyles[idx];
+                const initials = p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                return `
+                    <div class="rounded-2xl p-4 border ${st.cls} flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xs font-black text-champagne-300">
+                                ${escapeHtml(initials)}
+                            </div>
+                            <span class="text-xs font-bold text-champagne-300 flex items-center gap-1">
+                                <span>${st.medal}</span> ${st.tag}
+                            </span>
+                        </div>
+                        <div class="font-bold text-base text-white truncate mb-3" title="${escapeHtml(p.name)}">
+                            ${escapeHtml(p.name)}
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between text-xs mb-1.5">
+                                <span class="font-black text-champagne-400 text-base">${p.votes} <span class="text-[11px] font-normal text-slate-400">votes</span></span>
+                                <span class="font-semibold text-slate-400">${p.pct}%</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full ${idx === 0 && p.votes > 0 ? 'bar-gold-shimmer' : 'bg-slate-300'} transition-all duration-500" style="width: ${p.pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Runners-Up Grid
+            const limit = state.showAllOnHost ? list.length : Math.min(9, list.length);
+            const rest = list.slice(3, limit);
+            document.getElementById('host-bars-list').innerHTML = rest.map((p, i) => `
+                <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+                    <span class="w-5 text-[11px] font-bold text-slate-500">#${i + 4}</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 truncate">${escapeHtml(p.name)}</span>
+                            <span class="font-bold text-champagne-300 ml-2">${p.votes} <span class="text-slate-500 font-normal">(${p.pct}%)</span></span>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+                            <div class="h-full rounded-full bg-champagne-400/60 transition-all duration-500" style="width: ${p.pct}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const showAllBtn = document.getElementById('btn-toggle-show-all');
+            showAllBtn.classList.toggle('hidden', list.length <= 9);
+            showAllBtn.textContent = state.showAllOnHost ? 'Show Top Contenders' : `View All ${list.length} Nominees`;
+        }
+
+        function renderMobileView() {
+            const q = getActiveQuestion();
+            const totalQ = state.pollData.questions.length;
+            const curIdx = state.pollData.activeQuestionIndex;
+            const { list, totalVotes } = computeStandings(q);
+            const isSubset = Array.isArray(q.allowedIds) && q.allowedIds.length > 0;
+
+            const remoteBar = document.getElementById('mobile-admin-remote');
+            if (state.isAdmin && !state.isStrictGuest) {
+                remoteBar.classList.remove('hidden');
+                document.getElementById('remote-vote-count').textContent = `${totalVotes} votes`;
+                document.getElementById('btn-remote-suspense').textContent = state.pollData.hideResults ? '🎉 Reveal Winner' : '🙈 Hide Scores';
+                document.getElementById('btn-remote-lock').textContent = state.pollData.isLocked ? '🟢 Open Poll' : '🔒 Lock Poll';
+            } else {
+                remoteBar.classList.add('hidden');
+            }
+
+            document.getElementById('vote-round-badge').textContent = `Award ${curIdx + 1} of ${totalQ}`;
+            document.getElementById('vote-q-title').textContent = q.title;
+            document.getElementById('vote-q-subtitle').textContent = q.subtitle || '';
+            document.getElementById('vote-subset-pill').classList.toggle('hidden', !isSubset);
+
+            const myVoteId = q.ballots ? q.ballots[VOTER_ID] : null;
+            const hasVoted = Boolean(myVoteId) && state.changingVoteForQ !== q.id;
+
+            document.getElementById('vote-closed-panel').classList.toggle('hidden', !(state.pollData.isLocked && !hasVoted));
+            document.getElementById('vote-done-panel').classList.toggle('hidden', !(hasVoted || state.pollData.isLocked));
+            document.getElementById('vote-ballot-panel').classList.toggle('hidden', hasVoted || state.pollData.isLocked);
+
+            if (hasVoted) {
+                const chosen = state.pollData.masterPeople.find(p => p.id === myVoteId);
+                document.getElementById('vote-chosen-name').textContent = chosen ? chosen.name : 'Nominee';
+                document.getElementById('btn-change-vote').classList.toggle('hidden', state.pollData.isLocked);
+            }
+
+            document.getElementById('mobile-live-total').textContent = `${totalVotes} total votes`;
+            document.getElementById('mobile-suspense-msg').classList.toggle('hidden', !state.pollData.hideResults);
+            const mobList = document.getElementById('mobile-standings-list');
+            mobList.classList.toggle('hidden', state.pollData.hideResults);
+
+            if (!state.pollData.hideResults) {
+                mobList.innerHTML = list.slice(0, 8).map((p, idx) => {
+                    const isMine = p.id === myVoteId;
+                    return `
+                        <div class="p-2.5 rounded-xl ${isMine ? 'bg-champagne-400/15 border border-champagne-400/40' : 'bg-white/[0.03] border border-white/5'}">
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="font-semibold text-white truncate">
+                                    ${idx === 0 && p.votes > 0 ? '👑 ' : `#${idx + 1} `}${escapeHtml(p.name)}
+                                </span>
+                                <span class="font-bold text-champagne-300 ml-2">${p.votes} (${p.pct}%)</span>
+                            </div>
+                            <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full ${idx === 0 && p.votes > 0 ? 'bar-gold-shimmer' : 'bg-slate-300'}" style="width: ${p.pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Searchable Nominee Tap Cards
+            const searchInput = document.getElementById('vote-search-input');
+            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            document.getElementById('btn-clear-search').classList.toggle('hidden', !query);
+
+            const eligible = getEligibleNominees(q).slice().sort((a, b) => a.name.localeCompare(b.name));
+            const filtered = query ? eligible.filter(p => p.name.toLowerCase().includes(query)) : eligible;
+
+            const container = document.getElementById('vote-nominees-list');
+            if (!filtered.length) {
+                container.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">No match for "${escapeHtml(query)}"</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(p => {
+                const initials = p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                return `
+                    <button onclick="castAnonymousVote('${p.id}')" class="w-full gala-card rounded-2xl p-3 flex items-center justify-between gap-3 text-left active:scale-[0.98]">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center font-bold text-xs text-champagne-300 flex-shrink-0">
+                                ${escapeHtml(initials)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm text-white truncate">${escapeHtml(p.name)}</div>
+                                ${p.isNewJoiner && isSubset ? '<div class="text-[11px] text-rose-300">✨ New Joiner</div>' : ''}
+                            </div>
+                        </div>
+                        <span class="px-3.5 py-1.5 rounded-xl gold-btn font-extrabold text-xs flex-shrink-0">
+                            Vote
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 9. Audio, Confetti & Utilities
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+
+        function playSoftPopSound() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.frequency.setValueAtTime(540, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(790, ctx.currentTime + 0.07);
+                g.gain.setValueAtTime(0.05, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.09);
+            } catch (e) {}
+        }
+
+        function playVoteSuccessSound() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                [523.25, 659.25, 783.99].forEach((f, i) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'triangle';
+                    const t = ctx.currentTime + i * 0.06;
+                    osc.frequency.setValueAtTime(f, t);
+                    g.gain.setValueAtTime(0.07, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.start(t); osc.stop(t + 0.17);
+                });
+            } catch (e) {}
+        }
+
+        function playFanfareSound() {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'triangle';
+                    const t = ctx.currentTime + i * 0.1;
+                    osc.frequency.setValueAtTime(f, t);
+                    g.gain.setValueAtTime(0.1, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.start(t); osc.stop(t + 0.43);
+                });
+            } catch (e) {}
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#f5c451', '#fde68a', '#e11d48', '#10b981', '#ffffff'];
+            const pieces = Array.from({ length: 110 }, () => ({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 240,
+                y: canvas.height * 0.45,
+                vx: (Math.random() - 0.5) * 16,
+                vy: -Math.random() * 15 - 4,
+                size: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * Math.PI,
+                vRot: (Math.random() - 0.5) * 0.22
+            }));
+            let frame = 0;
+            function step() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.36; p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+                if (++frame < 130) requestAnimationFrame(step);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function initStarSpecks() {
+            const layer = document.getElementById('snow-layer');
+            if (!layer) return;
+            const glyphs = ['✦', '❄', '·'];
+            for (let i = 0; i < 16; i++) {
+                const s = document.createElement('div');
+                s.className = 'star-speck';
+                s.textContent = glyphs[i % glyphs.length];
+                s.style.left = `${Math.random() * 100}vw`;
+                s.style.fontSize = `${10 + Math.random() * 12}px`;
+                s.style.animationDuration = `${12 + Math.random() * 14}s`;
+                s.style.animationDelay = `${Math.random() * 8}s`;
+                layer.appendChild(s);
+            }
+        }
+
+        function copyTextToClipboard(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast(msg, 'emerald'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function showToast(message, tone = 'gold') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const tones = {
+                emerald: 'bg-midnight-900/95 border-emerald-400/50 text-emerald-200',
+                amber: 'bg-midnight-900/95 border-amber-400/50 text-amber-200',
+                gold: 'bg-midnight-900/95 border-champagne-400/50 text-champagne-200'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs font-semibold transition-all duration-300 ${tones[tone] || tones.gold}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initStarSpecks();
+            renderAll();
+            refreshAllQrCodes();
+            connectRealtime();
+        });
+    </script>
+
+</body></html>
